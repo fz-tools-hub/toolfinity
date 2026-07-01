@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toolfinity — Image & PDF Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14171F;
+    --ink-2:#1C2029;
+    --paper:#F7F5F0;
+    --paper-dim:#EDEAE2;
+    --orange:#FF5A1F;
+    --orange-dim:#FF7A45;
+    --mint:#3ECF8E;
+    --slate:#8A8F9C;
+    --slate-dark:#565B68;
+    --line: rgba(247,245,240,0.12);
+    --line-light: rgba(20,23,31,0.1);
+    --shadow-lg: 0 30px 60px -20px rgba(20,23,31,0.35);
+    --shadow-sm: 0 8px 20px -8px rgba(20,23,31,0.25);
+    --radius: 14px;
+    --ff-display: 'Fraunces', serif;
+    --ff-body: 'Inter', sans-serif;
+    --ff-mono: 'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--ff-body);
+    background:var(--paper);
+    color:var(--ink);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block;}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;}
+  ul{list-style:none;}
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:0.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:0.001ms !important;
+      scroll-behavior:auto !important;
+    }
+  }
+
+  :focus-visible{
+    outline:2.5px solid var(--orange);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+
+  .wrap{
+    max-width:1240px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    background:rgba(20,23,31,0.72);
+    backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid var(--line);
+    transition:transform .4s ease;
+  }
+  .nav-inner{
+    max-width:1240px;
+    margin:0 auto;
+    padding:18px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    color:var(--paper);
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--ff-display);
+    font-weight:600;
+    font-size:1.35rem;
+    color:var(--paper);
+    letter-spacing:-0.01em;
+  }
+  .logo-mark{
+    width:30px;height:30px;
+    position:relative;
+    flex-shrink:0;
+  }
+  .logo-mark span{
+    position:absolute;
+    width:18px;height:22px;
+    border-radius:3px 3px 3px 8px;
+    background:var(--orange);
+  }
+  .logo-mark span:nth-child(1){top:0;left:0;background:var(--orange);opacity:.55;transform:rotate(-8deg);}
+  .logo-mark span:nth-child(2){top:2px;left:4px;background:var(--orange);}
+
+  .nav-links{
+    display:flex;
+    gap:34px;
+    align-items:center;
+  }
+  .nav-links a{
+    font-size:0.93rem;
+    font-weight:500;
+    color:var(--slate);
+    transition:color .25s ease;
+    position:relative;
+  }
+  .nav-links a:hover{color:var(--paper);}
+  .nav-cta{
+    background:var(--orange);
+    color:var(--ink) !important;
+    padding:10px 20px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:0.88rem;
+    transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+  }
+  .nav-cta:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 24px -8px rgba(255,90,31,0.55);
+    background:var(--orange-dim);
+  }
+  .nav-toggle{
+    display:none;
+    color:var(--paper);
+    font-size:1.6rem;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    background:var(--ink);
+    color:var(--paper);
+    padding:168px 0 120px;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,90,31,0.16), transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(62,207,142,0.10), transparent 40%);
+    pointer-events:none;
+  }
+  .hero-grid{
+    position:relative;
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:60px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--ff-mono);
+    font-size:0.76rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--mint);
+    background:rgba(62,207,142,0.1);
+    border:1px solid rgba(62,207,142,0.3);
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:26px;
+    opacity:0;
+    animation:fadeUp .7s ease forwards;
+    animation-delay:.1s;
+  }
+  .eyebrow .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--mint);
+    box-shadow:0 0 0 0 rgba(62,207,142,.6);
+    animation:pulseDot 2s infinite;
+  }
+  @keyframes pulseDot{
+    0%{box-shadow:0 0 0 0 rgba(62,207,142,.5);}
+    70%{box-shadow:0 0 0 6px rgba(62,207,142,0);}
+    100%{box-shadow:0 0 0 0 rgba(62,207,142,0);}
+  }
+
+  h1{
+    font-family:var(--ff-display);
+    font-weight:600;
+    font-size:clamp(2.6rem, 5vw, 4.4rem);
+    line-height:1.03;
+    letter-spacing:-0.02em;
+    margin-bottom:26px;
+  }
+  h1 .line{
+    display:block;
+    overflow:hidden;
+  }
+  h1 .line span{
+    display:block;
+    opacity:0;
+    transform:translateY(110%);
+    animation:lineUp .8s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  h1 .line:nth-child(1) span{animation-delay:.15s;}
+  h1 .line:nth-child(2) span{animation-delay:.28s;}
+  h1 em{
+    font-style:italic;
+    color:var(--orange);
+    font-weight:500;
+  }
+  @keyframes lineUp{
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .hero p.lead{
+    font-size:1.14rem;
+    line-height:1.65;
+    color:var(--slate);
+    max-width:480px;
+    margin-bottom:38px;
+    opacity:0;
+    animation:fadeUp .7s ease forwards;
+    animation-delay:.4s;
+  }
+  .hero-ctas{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    margin-bottom:56px;
+    opacity:0;
+    animation:fadeUp .7s ease forwards;
+    animation-delay:.52s;
+  }
+  .btn-primary{
+    background:var(--orange);
+    color:var(--ink);
+    padding:15px 28px;
+    border-radius:10px;
+    font-weight:700;
+    font-size:0.98rem;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .btn-primary:hover{
+    transform:translateY(-3px);
+    box-shadow:0 14px 30px -10px rgba(255,90,31,0.5);
+  }
+  .btn-primary svg{transition:transform .25s ease;}
+  .btn-primary:hover svg{transform:translateX(3px);}
+  .btn-ghost{
+    color:var(--paper);
+    padding:15px 22px;
+    font-weight:600;
+    font-size:0.98rem;
+    border-bottom:1px solid var(--line);
+    transition:border-color .25s ease, color .25s ease;
+  }
+  .btn-ghost:hover{border-color:var(--orange); color:var(--orange-dim);}
+
+  .hero-stats{
+    display:flex;
+    gap:44px;
+    opacity:0;
+    animation:fadeUp .7s ease forwards;
+    animation-delay:.64s;
+  }
+  .stat b{
+    font-family:var(--ff-display);
+    font-size:1.7rem;
+    display:block;
+    font-weight:600;
+  }
+  .stat span{
+    font-size:0.82rem;
+    color:var(--slate);
+  }
+
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(16px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* ---------- HERO VISUAL: paper stack ---------- */
+  .hero-visual{
+    position:relative;
+    height:460px;
+    perspective:1200px;
+  }
+  .stack{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .card{
+    position:absolute;
+    width:230px;
+    height:300px;
+    border-radius:12px;
+    background:var(--paper);
+    box-shadow:var(--shadow-lg);
+    display:flex;
+    flex-direction:column;
+    padding:20px;
+    opacity:0;
+    animation:cardIn .8s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .card .tag{
+    font-family:var(--ff-mono);
+    font-size:0.62rem;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border-radius:5px;
+    width:fit-content;
+    font-weight:600;
+  }
+  .card .fname{
+    font-size:0.78rem;
+    color:var(--ink);
+    font-weight:600;
+    margin-top:14px;
+  }
+  .card .bars{
+    margin-top:auto;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+  .card .bars i{
+    display:block;
+    height:6px;
+    border-radius:4px;
+    background:var(--line-light);
+  }
+  .card .corner{
+    position:absolute;
+    bottom:14px; right:14px;
+    width:34px;height:34px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  .card-1{
+    transform:rotate(-13deg) translate(-120px,-10px);
+    animation-delay:.5s;
+    z-index:1;
+  }
+  .card-1 .tag{background:rgba(255,90,31,0.12); color:var(--orange);}
+  .card-1 .corner{background:rgba(255,90,31,0.12);}
+  .card-1 .corner svg{stroke:var(--orange);}
+
+  .card-2{
+    transform:rotate(4deg) translate(40px,20px);
+    animation-delay:.66s;
+    z-index:2;
+  }
+  .card-2 .tag{background:rgba(62,207,142,0.14); color:#249e6b;}
+  .card-2 .corner{background:rgba(62,207,142,0.14);}
+  .card-2 .corner svg{stroke:#249e6b;}
+
+  .card-3{
+    transform:rotate(-3deg) translate(-30px,60px);
+    animation-delay:.82s;
+    z-index:3;
+    box-shadow:0 40px 70px -18px rgba(20,23,31,0.5);
+  }
+  .card-3 .tag{background:rgba(20,23,31,0.08); color:var(--ink);}
+  .card-3 .corner{background:var(--ink);}
+  .card-3 .corner svg{stroke:var(--paper);}
+
+  @keyframes cardIn{
+    from{opacity:0; transform:translateY(40px) scale(.92) rotate(0deg);}
+    to{opacity:1;}
+  }
+
+  .card-1{animation-name:cardIn1;}
+  @keyframes cardIn1{from{opacity:0; transform:rotate(-13deg) translate(-120px,60px) scale(.92);} to{opacity:1; transform:rotate(-13deg) translate(-120px,-10px) scale(1);}}
+  .card-2{animation-name:cardIn2;}
+  @keyframes cardIn2{from{opacity:0; transform:rotate(4deg) translate(40px,90px) scale(.92);} to{opacity:1; transform:rotate(4deg) translate(40px,20px) scale(1);}}
+  .card-3{animation-name:cardIn3;}
+  @keyframes cardIn3{from{opacity:0; transform:rotate(-3deg) translate(-30px,120px) scale(.92);} to{opacity:1; transform:rotate(-3deg) translate(-30px,60px) scale(1);}}
+
+  .card-3:hover{
+    transform:rotate(-3deg) translate(-30px,52px) scale(1.03);
+    transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .float-chip{
+    position:absolute;
+    background:var(--paper);
+    border-radius:10px;
+    padding:9px 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:0.78rem;
+    font-weight:600;
+    box-shadow:var(--shadow-sm);
+    opacity:0;
+    animation:chipIn .6s ease forwards, floaty 4.5s ease-in-out infinite;
+  }
+  .chip-1{top:18px; right:10px; animation-delay:1.1s, 1.6s;}
+  .chip-2{bottom:30px; left:0; animation-delay:1.25s, 1.9s;}
+  @keyframes chipIn{from{opacity:0; transform:translateY(10px);} to{opacity:1;}}
+  @keyframes floaty{0%,100%{transform:translateY(0);} 50%{transform:translateY(-9px);}}
+  .float-chip .ico{width:8px;height:8px;border-radius:50%;background:var(--mint);}
+
+  /* ---------- MARQUEE ---------- */
+  .marquee-wrap{
+    background:var(--ink-2);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:16px 0;
+    overflow:hidden;
+  }
+  .marquee{
+    display:flex;
+    gap:56px;
+    white-space:nowrap;
+    animation:scroll-left 28s linear infinite;
+    width:max-content;
+  }
+  .marquee span{
+    font-family:var(--ff-mono);
+    font-size:0.85rem;
+    color:var(--slate);
+    letter-spacing:.02em;
+  }
+  .marquee span b{color:var(--paper); font-weight:600;}
+  @keyframes scroll-left{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  section{padding:110px 0;}
+  .sec-head{
+    max-width:640px;
+    margin-bottom:60px;
+  }
+  .sec-eyebrow{
+    font-family:var(--ff-mono);
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--orange);
+    font-weight:600;
+    margin-bottom:14px;
+    display:block;
+  }
+  .sec-head h2{
+    font-family:var(--ff-display);
+    font-size:clamp(2rem, 3.4vw, 2.9rem);
+    font-weight:600;
+    letter-spacing:-0.01em;
+    line-height:1.12;
+    margin-bottom:16px;
+    color:var(--ink);
+  }
+  .sec-head p{
+    color:var(--slate-dark);
+    font-size:1.04rem;
+    line-height:1.6;
+  }
+
+  /* ---------- TOOLS GRID ---------- */
+  .tools{background:var(--paper);}
+  .tool-tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:44px;
+    flex-wrap:wrap;
+  }
+  .tool-tab{
+    padding:10px 20px;
+    border-radius:999px;
+    border:1.5px solid var(--line-light);
+    font-weight:600;
+    font-size:0.88rem;
+    color:var(--slate-dark);
+    transition:all .25s ease;
+    background:transparent;
+  }
+  .tool-tab:hover{border-color:var(--orange); color:var(--orange);}
+  .tool-tab.active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--paper);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:20px;
+  }
+  .tool-card{
+    background:#fff;
+    border:1px solid var(--line-light);
+    border-radius:var(--radius);
+    padding:26px 22px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, border-color .3s ease;
+    position:relative;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .tool-card::before{
+    content:'';
+    position:absolute;
+    top:0; left:0;
+    width:100%; height:3px;
+    background:var(--accent, var(--orange));
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform .35s ease;
+  }
+  .tool-card:hover::before{transform:scaleX(1);}
+  .tool-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 20px 40px -16px rgba(20,23,31,0.16);
+    border-color:transparent;
+  }
+  .tool-icon{
+    width:46px;height:46px;
+    border-radius:11px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent-bg, rgba(255,90,31,0.1));
+    transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .tool-card:hover .tool-icon{transform:rotate(-6deg) scale(1.08);}
+  .tool-icon svg{width:22px;height:22px; stroke:var(--accent, var(--orange));}
+  .tool-card h3{
+    font-size:1.03rem;
+    font-weight:700;
+    color:var(--ink);
+    letter-spacing:-0.005em;
+  }
+  .tool-card p{
+    font-size:0.87rem;
+    color:var(--slate-dark);
+    line-height:1.5;
+    flex-grow:1;
+  }
+  .tool-card .go{
+    font-size:0.82rem;
+    font-weight:700;
+    color:var(--accent, var(--orange));
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .tool-card .go svg{width:14px;height:14px; transition:transform .25s ease;}
+  .tool-card:hover .go svg{transform:translateX(3px);}
+
+  .tool-card[data-cat="pdf"]{--accent:#FF5A1F; --accent-bg:rgba(255,90,31,0.1);}
+  .tool-card[data-cat="image"]{--accent:#3ECF8E; --accent-bg:rgba(62,207,142,0.12);}
+  .tool-card[data-cat="convert"]{--accent:#6C7CFF; --accent-bg:rgba(108,124,255,0.1);}
+  .tool-card[data-cat="video"]{--accent:#E354D0; --accent-bg:rgba(227,84,208,0.1);}
+  .tool-card[data-cat="social"]{--accent:#2FB8CF; --accent-bg:rgba(47,184,207,0.12);}
+  .tool-card[data-cat="audio"]{--accent:#F5A623; --accent-bg:rgba(245,166,35,0.12);}
+  .tool-card[data-cat="utility"]{--accent:#9B59F6; --accent-bg:rgba(155,89,246,0.12);}
+
+  .tool-card.hidden{display:none;}
+
+  .view-more{
+    display:flex;
+    justify-content:center;
+    margin-top:48px;
+  }
+  .view-more button{
+    border:1.5px solid var(--line-light);
+    padding:13px 30px;
+    border-radius:10px;
+    font-weight:700;
+    font-size:0.92rem;
+    color:var(--ink);
+    transition:all .25s ease;
+  }
+  .view-more button:hover{
+    border-color:var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+  }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{
+    background:var(--ink);
+    color:var(--paper);
+  }
+  .how .sec-head h2{color:var(--paper);}
+  .how .sec-head p{color:var(--slate);}
+  .how .sec-eyebrow{color:var(--mint);}
+
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:0;
+    position:relative;
+  }
+  .step{
+    padding:0 30px 0 0;
+    position:relative;
+  }
+  .step:not(:last-child)::after{
+    content:'';
+    position:absolute;
+    top:26px; right:0;
+    width:60px;
+    border-top:1.5px dashed var(--line);
+  }
+  .step-num{
+    font-family:var(--ff-mono);
+    font-size:0.8rem;
+    color:var(--orange);
+    background:rgba(255,90,31,0.12);
+    width:52px;height:52px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;
+    margin-bottom:26px;
+  }
+  .step h3{
+    font-family:var(--ff-display);
+    font-size:1.4rem;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .step p{
+    color:var(--slate);
+    font-size:0.95rem;
+    line-height:1.6;
+    max-width:280px;
+  }
+
+  /* ---------- CTA BAND ---------- */
+  .cta-band{
+    background:var(--paper-dim);
+    padding:90px 0;
+  }
+  .cta-box{
+    background:var(--ink);
+    border-radius:24px;
+    padding:70px 60px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .cta-box::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:radial-gradient(circle at 50% 0%, rgba(255,90,31,0.22), transparent 55%);
+  }
+  .cta-box h2{
+    font-family:var(--ff-display);
+    font-size:clamp(1.8rem,3.4vw,2.6rem);
+    color:var(--paper);
+    font-weight:600;
+    margin-bottom:16px;
+    position:relative;
+  }
+  .cta-box p{
+    color:var(--slate);
+    font-size:1.02rem;
+    margin-bottom:32px;
+    position:relative;
+  }
+  .cta-box .btn-primary{position:relative;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--ink);
+    color:var(--slate);
+    padding:60px 0 30px;
+    border-top:1px solid var(--line);
+  }
+  .foot-grid{
+    display:grid;
+    grid-template-columns:1.4fr 1fr 1fr 1fr;
+    gap:40px;
+    padding-bottom:40px;
+    border-bottom:1px solid var(--line);
+  }
+  .foot-brand p{
+    margin-top:14px;
+    font-size:0.9rem;
+    line-height:1.6;
+    max-width:260px;
+    color:var(--slate);
+  }
+  .foot-col h4{
+    color:var(--paper);
+    font-size:0.85rem;
+    font-weight:700;
+    margin-bottom:16px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  .foot-col ul{display:flex; flex-direction:column; gap:11px;}
+  .foot-col a{
+    font-size:0.9rem;
+    color:var(--slate);
+    transition:color .2s ease;
+  }
+  .foot-col a:hover{color:var(--orange-dim);}
+  .foot-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top:26px;
+    font-size:0.83rem;
+  }
+
+  /* ---------- SCROLL REVEAL ---------- */
+  .reveal{
+    opacity:0;
+    transform:translateY(28px);
+    transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:1080px){
+    .grid{grid-template-columns:repeat(2,1fr);}
+    .hero-grid{grid-template-columns:1fr; gap:40px;}
+    .hero-visual{height:380px; max-width:520px; margin:0 auto;}
+    .steps{grid-template-columns:1fr; gap:40px;}
+    .step:not(:last-child)::after{display:none;}
+    .foot-grid{grid-template-columns:1.2fr 1fr 1fr;}
+  }
+
+  @media (max-width:760px){
+    .wrap{padding:0 20px;}
+    .nav-links{
+      position:fixed;
+      top:64px; left:0; right:0;
+      background:var(--ink);
+      flex-direction:column;
+      align-items:flex-start;
+      padding:20px 24px 28px;
+      gap:20px;
+      border-bottom:1px solid var(--line);
+      transform:translateY(-110%);
+      transition:transform .35s ease;
+    }
+    .nav-links.open{transform:translateY(0);}
+    .nav-toggle{display:block;}
+    .nav-cta{margin-top:4px;}
+    .hero{padding:120px 0 70px;}
+    h1{font-size:2.3rem;}
+    .hero-stats{gap:28px; flex-wrap:wrap;}
+    .hero-ctas{flex-wrap:wrap;}
+    .grid{grid-template-columns:1fr;}
+    .cta-box{padding:50px 26px;}
+    .foot-grid{grid-template-columns:1fr 1fr; gap:30px;}
+    .foot-bottom{flex-direction:column; gap:10px; align-items:flex-start;}
+    section{padding:70px 0;}
+    .hero-visual{height:340px;}
+    .card{width:190px; height:250px;}
+  }
+
+  @media (max-width:420px){
+    .foot-grid{grid-template-columns:1fr;}
+    .tool-tabs{gap:8px;}
+    .tool-tab{padding:8px 15px; font-size:0.82rem;}
+  }
+
+  /* ============================================================
+     CUSTOM CURSOR — translucent glass tracker in brand colors
+     ============================================================ */
+  html.has-cursor, html.has-cursor body{cursor:none;}
+  html.has-cursor a, html.has-cursor button{cursor:none;}
+
+  .cursor-dot, .cursor-ring{
+    position:fixed; top:0; left:0; z-index:9999; pointer-events:none; will-change:transform;
+  }
+  .cursor-dot{
+    width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%;
+    background:var(--orange);
+    box-shadow:0 0 10px rgba(255,90,31,.7);
+    opacity:0; transition:opacity .25s ease;
+  }
+  html.has-cursor .cursor-dot{opacity:1;}
+
+  .cursor-ring{
+    width:36px; height:36px; margin:-18px 0 0 -18px;
+    opacity:0; transition:opacity .3s ease;
+  }
+  html.has-cursor .cursor-ring{opacity:1;}
+
+  .cursor-ring-inner{
+    position:relative; width:100%; height:100%; border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, rgba(247,245,240,.4), rgba(247,245,240,.06) 72%);
+    backdrop-filter:blur(7px) saturate(160%);
+    -webkit-backdrop-filter:blur(7px) saturate(160%);
+    box-shadow:0 0 20px rgba(255,90,31,.25), 0 0 26px rgba(62,207,142,.12), inset 0 0 12px rgba(247,245,240,.2);
+    transform:scale(1);
+    transition:transform .5s cubic-bezier(.16,.84,.28,1), box-shadow .5s ease;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cursor-ring-inner::before{
+    content:''; position:absolute; inset:-1.5px; border-radius:50%; padding:1.5px;
+    background:conic-gradient(from 0deg, var(--orange), var(--mint), var(--orange-dim), var(--orange));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+    transform-origin:center;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .cursor-ring-inner::before{animation:cursorSpin 3.2s linear infinite;}
+    .cursor-ring.is-hover .cursor-ring-inner::before{animation-duration:6s;}
+  }
+  @keyframes cursorSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+  .cursor-label{
+    font-family:var(--ff-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--paper); background:var(--ink); padding:5px 10px; border-radius:999px;
+    opacity:0; transform:scale(.55); white-space:nowrap;
+    transition:opacity .3s ease .05s, transform .4s cubic-bezier(.16,.84,.28,1) .05s;
+  }
+  .cursor-ring.is-hover .cursor-ring-inner{
+    transform:scale(2.35);
+    box-shadow:0 0 30px rgba(255,90,31,.3), 0 0 30px rgba(62,207,142,.18), inset 0 0 16px rgba(247,245,240,.22);
+  }
+  .cursor-ring.is-hover .cursor-label{opacity:1; transform:scale(.43);}
+  .cursor-ring.is-pressed .cursor-ring-inner{transform:scale(.8);}
+  .cursor-ring.is-hover.is-pressed .cursor-ring-inner{transform:scale(2.05);}
+
+  .ripple-layer{position:fixed; inset:0; z-index:9998; pointer-events:none; contain:layout paint;}
+  .ripple{
+    position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%;
+    border:1px solid rgba(20,23,31,.35);
+    background:radial-gradient(circle, rgba(255,90,31,.2), rgba(62,207,142,.08) 60%, transparent 72%);
+  }
+  @media (prefers-reduced-motion: no-preference){ .ripple{animation:cursorRipple .7s cubic-bezier(.22,1,.36,1) forwards;} }
+  @media (prefers-reduced-motion: reduce){ .ripple{animation:cursorRippleFade .4s ease-out forwards;} }
+  @keyframes cursorRipple{to{transform:scale(9); opacity:0; border-width:.25px;}}
+  @keyframes cursorRippleFade{to{opacity:0;}}
+
+  [data-magnetic]{will-change:transform;}
+  [data-magnetic] span, [data-magnetic] svg{will-change:transform;}
+
+  @media (max-width:760px){
+    .cursor-dot, .cursor-ring, .ripple-layer{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true">
+  <div class="cursor-ring-inner">
+    <span class="cursor-label" id="cursorLabel"></span>
+  </div>
+</div>
+<div class="ripple-layer" id="rippleLayer" aria-hidden="true"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#top" class="logo">
+      <span class="logo-mark"><span></span><span></span></span>
+      Toolfinity
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#">Pricing</a></li>
+      <li><a href="#">API</a></li>
+      <li><a href="#" class="nav-cta" data-magnetic data-cursor="Go">Open a tool</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> No install · No signup · Runs in your browser</span>
+      <h1>
+        <span class="line"><span>Every file tool,</span></span>
+        <span class="line"><span>folded into <em>one place.</em></span></span>
+      </h1>
+      <p class="lead">Compress, convert, merge, and clean up your images and PDFs in seconds. Forty-plus tools, zero clutter, and nothing ever leaves your device untracked.</p>
+      <div class="hero-ctas">
+        <a href="#tools" class="btn-primary" data-magnetic data-cursor="Browse">
+          Browse all tools
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#how" class="btn-ghost" data-magnetic data-cursor="Show me">See how it works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>42+</b><span>tools, one homepage</span></div>
+        <div class="stat"><b>0</b><span>uploads to sketchy servers</span></div>
+        <div class="stat"><b>4.9★</b><span>from 12,000 reviews</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="stack">
+        <div class="card card-1">
+          <span class="tag">PDF · 2.1MB</span>
+          <span class="fname">quarterly-report.pdf</span>
+          <div class="bars"><i style="width:90%"></i><i style="width:60%"></i><i style="width:75%"></i></div>
+          <div class="corner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></div>
+        </div>
+        <div class="card card-2">
+          <span class="tag">JPG → PNG</span>
+          <span class="fname">product-shot.png</span>
+          <div class="bars"><i style="width:70%"></i><i style="width:85%"></i><i style="width:50%"></i></div>
+          <div class="corner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg></div>
+        </div>
+        <div class="card card-3">
+          <span class="tag">Compressed −68%</span>
+          <span class="fname">merged-final.pdf</span>
+          <div class="bars"><i style="width:95%"></i><i style="width:40%"></i><i style="width:65%"></i></div>
+          <div class="corner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg></div>
+        </div>
+      </div>
+      <div class="float-chip chip-1"><span class="ico"></span> Merged 3 files</div>
+      <div class="float-chip chip-2"><span class="ico"></span> Compressed to 780KB</div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee-wrap">
+  <div class="marquee" id="marquee"></div>
+</div>
+
+<section class="tools" id="tools">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-eyebrow">The toolkit</span>
+      <h2>Pick a tool, drop a file, done.</h2>
+      <p>No tabs to hunt through, no five-step wizards. Every tool opens straight to a drop zone.</p>
+    </div>
+
+    <div class="tool-tabs reveal">
+      <button class="tool-tab active" data-filter="all" data-magnetic data-magnetic-strength="0.3" data-cursor="Filter">All tools</button>
+      <button class="tool-tab" data-filter="pdf" data-magnetic data-magnetic-strength="0.3" data-cursor="Filter">PDF</button>
+      <button class="tool-tab" data-filter="image" data-magnetic data-magnetic-strength="0.3" data-cursor="Filter">Image</button>
+      <button class="tool-tab" data-filter="convert" data-magnetic data-magnetic-strength="0.3" data-cursor="Filter">Convert</button>
+      <button class="tool-tab" data-filter="video" data-magnetic data-magnetic-strength="0.3" data-cursor="Filter">Video</button>
+      <button class="tool-tab" data-filter="social" data-magnetic data-magnetic-strength="0.3" data-cursor="Filter">Social</button>
+      <button class="tool-tab" data-filter="audio" data-magnetic data-magnetic-strength="0.3" data-cursor="Filter">Audio</button>
+      <button class="tool-tab" data-filter="utility" data-magnetic data-magnetic-strength="0.3" data-cursor="Filter">Utility</button>
+    </div>
+
+    <div class="grid" id="toolGrid">
+      <!-- Cards injected by JS from data array -->
+    </div>
+
+    <div class="view-more reveal">
+      <button id="viewMoreBtn" data-magnetic data-cursor="More">Show 12 more tools</button>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-eyebrow">How it works</span>
+      <h2>Three steps. No learning curve.</h2>
+      <p>Every single tool on this site follows the exact same flow, so the fortieth tool you try feels as easy as the first.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <h3>Drop your file</h3>
+        <p>Drag it in or click to browse. JPG, PNG, WebP, PDF — we sniff the format automatically.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <h3>Pick your settings</h3>
+        <p>Adjust quality, size, or page order with live before/after previews. Defaults work fine too.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <h3>Download instantly</h3>
+        <p>Processing happens in-browser where possible. Your file downloads straight to your device.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap">
+    <div class="cta-box reveal">
+      <h2>Your next file is one drop away.</h2>
+      <p>No account needed to try any tool on this site.</p>
+      <a href="#tools" class="btn-primary">
+        Start with a tool
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#top" class="logo">
+          <span class="logo-mark"><span></span><span></span></span>
+          Toolfinity
+        </a>
+        <p>A quiet, fast home for the file tools you reach for every week. Built for people who just want the file fixed.</p>
+      </div>
+      <div class="foot-col">
+        <h4>PDF</h4>
+        <ul>
+          <li><a href="#">Merge PDF</a></li>
+          <li><a href="#">Compress PDF</a></li>
+          <li><a href="#">PDF to Word</a></li>
+          <li><a href="#">Split PDF</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Image</h4>
+        <ul>
+          <li><a href="#">Compress image</a></li>
+          <li><a href="#">Remove background</a></li>
+          <li><a href="#">Resize image</a></li>
+          <li><a href="#">Convert to WebP</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">API docs</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Toolfinity. All rights reserved.</span>
+      <span>Made for people tired of ad-choked file tools.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---------- Tool data ----------
+  const tools = [
+    {cat:'pdf', title:'Merge PDF', desc:'Combine multiple PDFs into one, in the order you choose.', icon:'M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z'},
+    {cat:'pdf', title:'Split PDF', desc:'Pull specific pages out or break one file into many.', icon:'M12 3v6m0 0l3-3m-3 3l-3-3M5 13h14M5 21h14a2 2 0 002-2v-2H3v2a2 2 0 002 2z'},
+    {cat:'pdf', title:'Compress PDF', desc:'Shrink file size without visibly hurting quality.', icon:'M4 14h16v6H4v-6zM8 4h8v6H8V4z'},
+    {cat:'convert', title:'PDF to Word', desc:'Turn a PDF into an editable .docx file in one pass.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'convert', title:'Word to PDF', desc:'Lock in formatting by exporting docs as a clean PDF.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'image', title:'Compress image', desc:'Cut JPG or PNG file size while keeping detail sharp.', icon:'M4 16l4.5-6 3.5 4.5 2.5-3L20 16M4 6h16v14H4z'},
+    {cat:'image', title:'Remove background', desc:'Cut a subject out cleanly, ready for a transparent PNG.', icon:'M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v10M3 15v4a2 2 0 002 2h4m10-6v4a2 2 0 01-2 2h-4'},
+    {cat:'convert', title:'JPG to PNG', desc:'Switch formats without a quality-losing re-compress.', icon:'M4 16l4.5-6 3.5 4.5 2.5-3L20 16M4 6h16v14H4z'},
+    {cat:'image', title:'Resize image', desc:'Set exact pixel dimensions or scale by percentage.', icon:'M4 4h6v6H4V4zm10 10h6v6h-6v-6zM4 20l16-16'},
+    {cat:'pdf', title:'PDF to JPG', desc:'Export every page of a PDF as a standalone image.', icon:'M4 16l4.5-6 3.5 4.5 2.5-3L20 16M4 6h16v14H4z'},
+    {cat:'image', title:'Crop image', desc:'Trim to the exact frame you need, freeform or fixed ratio.', icon:'M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2'},
+    {cat:'pdf', title:'Rotate PDF', desc:'Fix sideways or upside-down pages, one or all at once.', icon:'M4 4v6h6M20 20v-6h-6M4 10a8 8 0 0114-5M20 14a8 8 0 01-14 5'},
+    {cat:'image', title:'Convert to WebP', desc:'Get smaller web-ready images without losing much detail.', icon:'M4 16l4.5-6 3.5 4.5 2.5-3L20 16M4 6h16v14H4z'},
+    {cat:'pdf', title:'Unlock PDF', desc:'Remove a password from a PDF you own the rights to.', icon:'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zM8 9V7a4 4 0 118 0v2'},
+    {cat:'pdf', title:'Protect PDF', desc:'Add a password so only the right people can open it.', icon:'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zM8 9V7a4 4 0 118 0v2'},
+    {cat:'image', title:'Add watermark', desc:'Stamp a logo or text across a batch of images at once.', icon:'M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z'},
+    {cat:'convert', title:'HEIC to JPG', desc:'Turn iPhone photos into a format everything can open.', icon:'M4 16l4.5-6 3.5 4.5 2.5-3L20 16M4 6h16v14H4z'},
+    {cat:'pdf', title:'PDF page numbers', desc:'Add clean, positioned page numbers across a document.', icon:'M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z'},
+    {cat:'image', title:'Upscale image', desc:'Increase resolution while keeping edges from smearing.', icon:'M4 4h6v6H4V4zm10 10h6v6h-6v-6zM4 20l16-16'},
+    {cat:'pdf', title:'Organize PDF pages', desc:'Drag pages into a new order or delete the ones you don\'t need.', icon:'M4 6h16M4 12h16M4 18h7'},
+    {cat:'convert', title:'Image to PDF', desc:'Turn one photo or a whole batch into a single PDF file.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'pdf', title:'Extract PDF pages', desc:'Pull out just the pages you need as a new, smaller PDF.', icon:'M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z'},
+    {cat:'pdf', title:'PDF to Excel', desc:'Lift tables out of a PDF into an editable spreadsheet.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'pdf', title:'Repair PDF', desc:'Fix a corrupted or broken PDF so it opens normally again.', icon:'M4 14h16v6H4v-6zM8 4h8v6H8V4z'},
+    {cat:'pdf', title:'Compare PDF', desc:'See exactly what changed between two versions of a document.', icon:'M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z'},
+    {cat:'image', title:'Convert to grayscale', desc:'Strip color for a clean black-and-white version of any photo.', icon:'M4 16l4.5-6 3.5 4.5 2.5-3L20 16M4 6h16v14H4z'},
+    {cat:'image', title:'Blur background', desc:'Soften everything behind your subject for a portrait look.', icon:'M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z'},
+    {cat:'image', title:'Rotate image', desc:'Straighten a sideways photo or spin it to any angle.', icon:'M4 4v6h6M20 20v-6h-6M4 10a8 8 0 0114-5M20 14a8 8 0 01-14 5'},
+    {cat:'image', title:'Add border to image', desc:'Frame a photo with a clean, customizable border.', icon:'M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2'},
+    {cat:'convert', title:'SVG to PNG', desc:'Flatten a vector graphic into a standard raster image.', icon:'M4 16l4.5-6 3.5 4.5 2.5-3L20 16M4 6h16v14H4z'},
+    {cat:'video', title:'Video Enhancer', desc:'Sharpen, stabilize, and upscale shaky or low-res clips.', icon:'M15 10l4.5-3v10L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z'},
+    {cat:'image', title:'Image Editor', desc:'Crop, adjust color, and touch up any photo in one editor.', icon:'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z'},
+    {cat:'social', title:'Publish to Social', desc:'Post one photo or video to every platform at once.', icon:'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8-4M8.6 10.5l6.8 4'},
+    {cat:'pdf', title:'DocumentPortal', desc:'One dashboard to store, organize, and reopen every PDF you\'ve worked on.', icon:'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z'},
+    {cat:'video', title:'VideoAmplify', desc:'Boost quiet or muffled video audio to a clear, even volume.', icon:'M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 010 7M19 5a9 9 0 010 14'},
+    {cat:'audio', title:'AudioCleanser', desc:'Strip background noise, hiss, and hum from any voice recording.', icon:'M3 12h2l2-7 3 14 3-11 2 6h2l2-4 2 2'},
+    {cat:'utility', title:'QRForge', desc:'Generate a scannable QR code from any link, text, or file.', icon:'M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm14 0h2m-2 3h4m-4 4h4m-2-4v4'},
+    {cat:'utility', title:'TextFlow', desc:'Pull clean, editable text out of scanned pages or images.', icon:'M4 6h16M4 12h11M4 18h16'},
+    {cat:'image', title:'PhotoDazzle', desc:'Auto-enhance color, light, and sharpness in one click.', icon:'M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5zM19 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z'},
+    {cat:'pdf', title:'Sign PDF', desc:'Add a typed, drawn, or uploaded signature to any PDF.', icon:'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'},
+    {cat:'pdf', title:'Crop PDF', desc:'Trim the margins or white space off PDF pages.', icon:'M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2'},
+    {cat:'image', title:'Meme Generator', desc:'Drop in a photo, add bold caption text, and share.', icon:'M4 16l4.5-6 3.5 4.5 2.5-3L20 16M4 6h16v14H4z'},
+    {cat:'image', title:'Passport Photo Maker', desc:'Auto-crop and size a photo to official passport specs.', icon:'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z'},
+    {cat:'image', title:'Collage Maker', desc:'Arrange several photos into one shareable grid layout.', icon:'M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z'},
+    {cat:'convert', title:'MP4 to MP3', desc:'Pull just the audio track out of any video file.', icon:'M7 16V4M3 8l4-4 4 4m6 4v12m-4-4l4 4 4-4'},
+    {cat:'video', title:'Video Trimmer', desc:'Cut a clip down to just the part you want to keep.', icon:'M6 4v16m12-16v16M6 12h12'},
+    {cat:'video', title:'Merge Videos', desc:'Stitch multiple clips together into one video file.', icon:'M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z'},
+    {cat:'video', title:'Video to GIF', desc:'Turn a short clip into a looping, shareable GIF.', icon:'M15 10l4.5-3v10L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z'},
+    {cat:'audio', title:'Audio Trimmer', desc:'Cut an audio file down to the exact seconds you need.', icon:'M3 12h18M3 12l4-4m-4 4l4 4M21 12l-4-4m4 4l-4 4'},
+    {cat:'audio', title:'Voice to Text', desc:'Transcribe spoken audio into clean, editable text.', icon:'M12 2a3 3 0 00-3 3v6a3 3 0 006 0V5a3 3 0 00-3-3zM6 10a6 6 0 0012 0M12 18v4'},
+    {cat:'social', title:'Social Media Resizer', desc:'Fit one image perfectly to every platform\'s size specs.', icon:'M4 4h6v6H4V4zm10 10h6v6h-6v-6zM4 20l16-16'},
+    {cat:'utility', title:'Password Generator', desc:'Create a strong, random password in one click.', icon:'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zM8 9V7a4 4 0 118 0v2'},
+    {cat:'utility', title:'Barcode Generator', desc:'Turn a product code or number into a scannable barcode.', icon:'M4 4v16M8 4v16M12 4v16M16 4v16M20 4v16'},
+
+    {cat:'video', title:'Video Compressor', desc:'Shrink large video files for quicker uploads and sharing.', icon:'M4 14h16v6H4v-6zM8 4h8v6H8V4z'},
+    {cat:'video', title:'Video Converter', desc:'Convert clips between MP4, MOV, AVI, and MKV formats.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'video', title:'Video Cropper', desc:'Cut a video down to the exact frame or aspect ratio.', icon:'M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2'},
+    {cat:'video', title:'Video Rotator', desc:'Fix footage that was shot sideways or upside down.', icon:'M4 4v6h6M20 20v-6h-6M4 10a8 8 0 0114-5M20 14a8 8 0 01-14 5'},
+    {cat:'video', title:'Video Speed Changer', desc:'Speed up or slow down any clip without losing pitch.', icon:'M12 2a10 10 0 100 20 10 10 0 000-20zM12 12l4-4'},
+    {cat:'video', title:'Subtitle Generator', desc:'Auto-generate accurate captions straight from a video\'s audio.', icon:'M3 5h18v14H3V5zM7 10h4M7 14h10'},
+    {cat:'video', title:'Video Watermark Remover', desc:'Clean old logos or watermarks off footage you own.', icon:'M4 17l6-6 7 7-3 3H7l-3-3zM13 8l4-4 4 4-4 4'},
+    {cat:'video', title:'Reverse Video', desc:'Play a clip backward for a fun or dramatic effect.', icon:'M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3'},
+    {cat:'video', title:'Add Music to Video', desc:'Layer a soundtrack or voiceover under any video clip.', icon:'M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM21 16a3 3 0 11-6 0 3 3 0 016 0z'},
+    {cat:'video', title:'Screen Recorder', desc:'Capture your screen and webcam straight from the browser.', icon:'M3 4h18v12H3V4zM8 20h8M12 16v4'},
+
+    {cat:'audio', title:'Audio Converter', desc:'Convert between MP3, WAV, FLAC, and OGG in seconds.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'audio', title:'Audio Compressor', desc:'Reduce audio file size while keeping the sound clean.', icon:'M4 14h16v6H4v-6zM8 4h8v6H8V4z'},
+    {cat:'audio', title:'Audio Merger', desc:'Join multiple audio clips into one continuous track.', icon:'M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z'},
+    {cat:'audio', title:'Vocal Remover', desc:'Split vocals from instrumentals for karaoke or remixing.', icon:'M3 12h2l2-7 3 14 3-11 2 6h2l2-4 2 2'},
+    {cat:'audio', title:'Text to Speech', desc:'Turn written text into natural-sounding spoken audio.', icon:'M12 2a3 3 0 00-3 3v6a3 3 0 006 0V5a3 3 0 00-3-3zM6 10a6 6 0 0012 0M12 18v4'},
+    {cat:'audio', title:'Voice Changer', desc:'Shift pitch and tone to disguise or stylize any voice.', icon:'M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 010 7M19 5a9 9 0 010 14'},
+    {cat:'audio', title:'Volume Booster', desc:'Raise quiet audio to a clear, consistent listening level.', icon:'M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 010 7'},
+    {cat:'audio', title:'Silence Remover', desc:'Auto-cut dead air and pauses from any recording.', icon:'M3 12h18M3 12l4-4m-4 4l4 4M21 12l-4-4m4 4l-4 4'},
+    {cat:'audio', title:'Ringtone Maker', desc:'Trim your favorite song into a custom phone ringtone.', icon:'M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM21 16a3 3 0 11-6 0 3 3 0 016 0z'},
+
+    {cat:'utility', title:'URL Shortener', desc:'Turn a long link into a short, shareable URL.', icon:'M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11 5M14 11a5 5 0 00-7.07 0l-2.83 2.83a5 5 0 007.07 7.07L13 19'},
+    {cat:'utility', title:'Color Picker', desc:'Grab the exact hex, RGB, or HSL code from any image.', icon:'M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.4a2 2 0 011.5-3.6h2.4c2.3 0 4.1-1.8 4.1-4.1C21.5 6 17.2 2 12 2zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM9.5 7.5A1.5 1.5 0 118 6a1.5 1.5 0 011.5 1.5zM14.5 7.5A1.5 1.5 0 1113 6a1.5 1.5 0 011.5 1.5zM17.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3z'},
+    {cat:'utility', title:'Favicon Generator', desc:'Turn any logo or image into a crisp site favicon.', icon:'M4 16l4.5-6 3.5 4.5 2.5-3L20 16M4 6h16v14H4z'},
+    {cat:'utility', title:'Case Converter', desc:'Switch text between upper, lower, title, and sentence case.', icon:'M4 7V4h16v3M9 20h6M12 4v16'},
+    {cat:'utility', title:'JSON Formatter', desc:'Validate and pretty-print messy JSON into readable code.', icon:'M8 3a2 2 0 00-2 2v4a2 2 0 01-2 2 2 2 0 012 2v4a2 2 0 002 2M16 3a2 2 0 012 2v4a2 2 0 002 2 2 2 0 00-2 2v4a2 2 0 01-2 2'},
+    {cat:'utility', title:'Word Counter', desc:'Count words, characters, and reading time as you type.', icon:'M4 6h16M4 12h11M4 18h16'},
+    {cat:'utility', title:'Hash Generator', desc:'Generate MD5, SHA-1, or SHA-256 hashes from any text.', icon:'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18'},
+    {cat:'utility', title:'Age Calculator', desc:'Find an exact age or the days between two dates.', icon:'M12 22a10 10 0 100-20 10 10 0 000 20zM12 6v6l4 2'},
+    {cat:'utility', title:'Unit Converter', desc:'Convert length, weight, temperature, and more instantly.', icon:'M3 17l14-14 4 4-14 14H3v-4zM14 7l3 3M11 10l3 3M8 13l3 3'},
+    {cat:'utility', title:'Markdown to HTML', desc:'Turn Markdown text into clean, ready-to-paste HTML.', icon:'M16 18l6-6-6-6M8 6l-6 6 6 6'},
+
+    {cat:'pdf', title:'PDF to PowerPoint', desc:'Turn PDF slides or pages into an editable .pptx deck.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'pdf', title:'PowerPoint to PDF', desc:'Lock a slide deck\'s formatting by exporting it as PDF.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'pdf', title:'PDF to Text', desc:'Pull raw, plain text out of any PDF document.', icon:'M4 6h16M4 12h11M4 18h16'},
+    {cat:'pdf', title:'Redact PDF', desc:'Permanently black out sensitive text before you share a file.', icon:'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 100-6 3 3 0 000 6z'},
+    {cat:'pdf', title:'PDF Metadata Editor', desc:'Edit a PDF\'s title, author, and other hidden document info.', icon:'M20.59 13.41L11 3.83A2 2 0 009.59 3H4a1 1 0 00-1 1v5.59a2 2 0 00.59 1.41l9.58 9.58a2 2 0 002.82 0l4.6-4.6a2 2 0 000-2.82zM7 7h.01'},
+
+    {cat:'image', title:'AI Image Generator', desc:'Create original images from a simple text description.', icon:'M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5zM19 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z'},
+    {cat:'image', title:'Image Color Picker', desc:'Click any pixel to grab its exact color code.', icon:'M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.4a2 2 0 011.5-3.6h2.4c2.3 0 4.1-1.8 4.1-4.1C21.5 6 17.2 2 12 2zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM9.5 7.5A1.5 1.5 0 118 6a1.5 1.5 0 011.5 1.5zM14.5 7.5A1.5 1.5 0 1113 6a1.5 1.5 0 011.5 1.5zM17.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3z'},
+    {cat:'image', title:'Sticker Maker', desc:'Cut any photo into a die-cut, shareable sticker image.', icon:'M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v10M3 15v4a2 2 0 002 2h4m10-6v4a2 2 0 01-2 2h-4'},
+    {cat:'image', title:'Image Splitter', desc:'Slice one photo into an even grid for social posts.', icon:'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'},
+
+    {cat:'convert', title:'CSV to Excel', desc:'Turn a raw CSV file into a formatted .xlsx spreadsheet.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'convert', title:'Excel to PDF', desc:'Export a spreadsheet as a clean, print-ready PDF.', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z'},
+    {cat:'convert', title:'GIF to MP4', desc:'Convert a looping GIF into a lightweight video file.', icon:'M15 10l4.5-3v10L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z'},
+
+    {cat:'social', title:'Hashtag Generator', desc:'Get trending, relevant hashtags for any post caption.', icon:'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18'}
+  ];
+
+  const grid = document.getElementById('toolGrid');
+  const INITIAL_COUNT = 8;
+  let showingAll = false;
+
+  function iconSvg(path){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+  }
+
+  function renderGrid(){
+    grid.innerHTML = tools.map((t, i) => `
+      <div class="tool-card reveal ${i >= INITIAL_COUNT && !showingAll ? 'hidden' : ''}" data-cat="${t.cat}" data-index="${i}" data-cursor="Open" tabindex="0">
+        <div class="tool-icon">${iconSvg(t.icon)}</div>
+        <h3>${t.title}</h3>
+        <p>${t.desc}</p>
+        <span class="go">Open tool
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </div>
+    `).join('');
+    requestAnimationFrame(observeReveals);
+  }
+  renderGrid();
+
+  // ---------- Filter tabs ----------
+  const viewMoreWrap = document.querySelector('.view-more');
+  const viewMoreBtn = document.getElementById('viewMoreBtn');
+  const remaining = tools.length - INITIAL_COUNT;
+  viewMoreBtn.textContent = `Show ${remaining} more tools`;
+
+  const tabs = document.querySelectorAll('.tool-tab');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const filter = tab.dataset.filter;
+
+      document.querySelectorAll('.tool-card').forEach(card => {
+        const match = filter === 'all' || card.dataset.cat === filter;
+        card.classList.toggle('hidden', !match);
+      });
+      requestAnimationFrame(observeReveals);
+
+      // Only the "All tools" view uses progressive disclosure.
+      viewMoreWrap.style.display = (filter === 'all' && !showingAll) ? 'flex' : 'none';
+    });
+  });
+
+  // ---------- View more ----------
+  viewMoreBtn.addEventListener('click', () => {
+    showingAll = true;
+    document.querySelectorAll('.tool-card').forEach(card => card.classList.remove('hidden'));
+    requestAnimationFrame(observeReveals);
+    viewMoreWrap.style.display = 'none';
+  });
+
+  // ---------- Marquee ----------
+  const marqueeWords = ['Merge PDF','Compress Image','Split PDF','Remove Background','Convert to WebP','Rotate PDF','Resize Image','PDF to Word','Protect PDF','Upscale Image','Video Enhancer','Image Editor','Publish to Social','DocumentPortal','VideoAmplify','AudioCleanser','QRForge','TextFlow','PhotoDazzle','Sign PDF','Video Trimmer','Voice to Text','Password Generator','Video Compressor','Vocal Remover','Text to Speech','AI Image Generator','Screen Recorder','JSON Formatter','Hash Generator','Video Converter','Ringtone Maker','Subtitle Generator'];
+  const marqueeEl = document.getElementById('marquee');
+  const doubled = [...marqueeWords, ...marqueeWords];
+  marqueeEl.innerHTML = doubled.map(w => `<span><b>${w}</b> ·</span>`).join(' ');
+
+  // ---------- Mobile nav ----------
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+    navToggle.textContent = navLinks.classList.contains('open') ? '✕' : '☰';
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.textContent = '☰';
+  }));
+
+  // ---------- Scroll reveal ----------
+  function observeReveals(){
+    const items = document.querySelectorAll('.reveal:not(.in)');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.12});
+    items.forEach(el => obs.observe(el));
+  }
+  observeReveals();
+
+  // ---------- Hero card mouse parallax ----------
+  const heroVisual = document.querySelector('.hero-visual');
+  const heroCards = document.querySelectorAll('.hero-visual .card');
+  const baseTransforms = ['rotate(-13deg) translate(-120px,-10px)', 'rotate(4deg) translate(40px,20px)', 'rotate(-3deg) translate(-30px,60px)'];
+  if(heroVisual && window.matchMedia('(min-width: 761px)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    heroVisual.addEventListener('mousemove', (e) => {
+      const rect = heroVisual.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      heroCards.forEach((card, i) => {
+        const depth = (i + 1) * 5;
+        card.style.transition = 'transform .2s ease-out';
+        card.style.transform = `${baseTransforms[i]} translate(${x * depth}px, ${y * depth}px)`;
+      });
+    });
+    heroVisual.addEventListener('mouseleave', () => {
+      heroCards.forEach((card, i) => {
+        card.style.transform = baseTransforms[i];
+      });
+    });
+  }
+
+  // ---------- Custom cursor: glass tracker, magnetic buttons, click ripples ----------
+  (function(){
+    var supportsFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if(!supportsFinePointer) return; // leave native cursor alone on touch devices
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.documentElement.classList.add('has-cursor');
+
+    var dot = document.getElementById('cursorDot');
+    var ring = document.getElementById('cursorRing');
+    var label = document.getElementById('cursorLabel');
+    var rippleLayer = document.getElementById('rippleLayer');
+
+    var mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    var ringPos = { x: mouse.x, y: mouse.y };
+    var RING_EASE = reduceMotion ? 1 : 0.16;   // trailing "silk" easing; 1 = follow instantly
+    var MAGNET_EASE = reduceMotion ? 1 : 0.2;
+
+    window.addEventListener('mousemove', function(e){
+      mouse.x = e.clientX; mouse.y = e.clientY;
+    }, { passive: true });
+
+    // Hover bubble via event delegation — covers nav, buttons, and every
+    // dynamically rendered tool card without attaching 90+ listeners.
+    var currentHoverEl = null;
+    document.addEventListener('mouseover', function(e){
+      var target = e.target.closest ? e.target.closest('[data-cursor]') : null;
+      if(target && target !== currentHoverEl){
+        currentHoverEl = target;
+        ring.classList.add('is-hover');
+        label.textContent = target.getAttribute('data-cursor') || '';
+      } else if(!target && currentHoverEl){
+        currentHoverEl = null;
+        ring.classList.remove('is-hover');
+        label.textContent = '';
+      }
+    }, { passive: true });
+
+    window.addEventListener('mousedown', function(){ ring.classList.add('is-pressed'); }, { passive: true });
+    window.addEventListener('mouseup',   function(){ ring.classList.remove('is-pressed'); }, { passive: true });
+
+    window.addEventListener('pointerdown', function(e){
+      var r = document.createElement('div');
+      r.className = 'ripple';
+      r.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
+      rippleLayer.appendChild(r);
+      r.addEventListener('animationend', function(){ r.remove(); });
+      setTimeout(function(){ if(r.parentNode) r.remove(); }, 900); // safety cleanup
+    }, { passive: true });
+
+    // Magnetic pull — limited to stable controls (nav, hero CTAs, filter tabs,
+    // view-more) rather than the 90+ filtered tool cards, which reflow on click.
+    var magnets = Array.prototype.slice.call(document.querySelectorAll('[data-magnetic]')).map(function(el){
+      return {
+        el: el,
+        inner: el.querySelector('span, svg') || el,
+        strength: parseFloat(el.getAttribute('data-magnetic-strength')) || 0.35,
+        radius: 80,
+        cx: 0, cy: 0, x: 0, y: 0
+      };
+    });
+
+    function measureMagnets(){
+      magnets.forEach(function(m){
+        var b = m.el.getBoundingClientRect();
+        m.cx = b.left + b.width / 2;
+        m.cy = b.top + b.height / 2;
+      });
+    }
+    measureMagnets();
+    window.addEventListener('load', measureMagnets);
+    var resizeTimer;
+    window.addEventListener('resize', function(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(measureMagnets, 150);
+    });
+    document.addEventListener('click', function(){ requestAnimationFrame(measureMagnets); }, { passive: true });
+
+    function tick(){
+      ringPos.x += (mouse.x - ringPos.x) * RING_EASE;
+      ringPos.y += (mouse.y - ringPos.y) * RING_EASE;
+      ring.style.transform = 'translate3d(' + ringPos.x + 'px,' + ringPos.y + 'px,0)';
+      dot.style.transform  = 'translate3d(' + mouse.x + 'px,' + mouse.y + 'px,0)';
+
+      for(var i = 0; i < magnets.length; i++){
+        var m = magnets[i];
+        if(m.el.offsetParent === null){
+          m.x += (0 - m.x) * MAGNET_EASE; m.y += (0 - m.y) * MAGNET_EASE;
+          m.el.style.transform = 'translate3d(' + m.x + 'px,' + m.y + 'px,0)';
+          continue; // hidden (e.g. view-more collapsed) — ease back to rest, skip distance math
+        }
+        var dx = mouse.x - m.cx, dy = mouse.y - m.cy;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var tx = 0, ty = 0;
+        if(dist < m.radius){
+          var pull = (1 - dist / m.radius) * m.strength;
+          tx = dx * pull; ty = dy * pull;
+        }
+        m.x += (tx - m.x) * MAGNET_EASE;
+        m.y += (ty - m.y) * MAGNET_EASE;
+        m.el.style.transform = 'translate3d(' + m.x + 'px,' + m.y + 'px,0)';
+        if(m.inner !== m.el){
+          m.inner.style.transform = 'translate3d(' + (m.x * 0.45) + 'px,' + (m.y * 0.45) + 'px,0)';
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+</script>
+
+</body>
+</html>
